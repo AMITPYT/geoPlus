@@ -19,8 +19,7 @@ app.use(helmet());
 app.use(compression());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  methods: ['GET', 'POST'],
+  origin: true, // This automatically mirrors the request origin
   credentials: true,
 }));
 app.use(express.json());
@@ -43,17 +42,18 @@ app.use('/api/history', historicalRouter);
 app.use(notFound);
 app.use(errorHandler);
 
-// ─── Start Server ────────────────────────────────────────────────────────────
-const start = async () => {
-  initializeFirebase();
-  app.listen(PORT, () => {
-    console.log(`\n🌍 GeoPulse API (Firebase) running on http://localhost:${PORT}`);
-    console.log(`   Environment: ${process.env.NODE_ENV || 'development'}\n`);
+// ─── Start Server / Export ────────────────────────────────────────────────────
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  const start = async () => {
+    app.listen(PORT, () => {
+      console.log(`\n🌍 GeoPulse API (Firebase) running on http://localhost:${PORT}`);
+    });
+    startSyncJob();
+  };
+  start().catch(err => {
+    console.error('Fatal startup error:', err);
+    process.exit(1);
   });
-  startSyncJob();
-};
-
-start().catch(err => {
-  console.error('Fatal startup error:', err);
-  process.exit(1);
-});
+}
