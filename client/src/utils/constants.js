@@ -19,5 +19,5 @@ export const AQI_CONFIG = {
   5: { label: 'Very Poor', color: '#8f3f97', bg: 'rgba(143,63,151,0.15)', 'desc': 'Health emergency conditions.' },
 };
 
-export const API_BASE = 'http://localhost:5000/api';
+export const API_BASE = import.meta.env.VITE_API_URL
 export const POLL_INTERVAL = 30000; // 30 seconds
